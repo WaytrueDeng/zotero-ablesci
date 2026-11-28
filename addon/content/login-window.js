@@ -27,13 +27,17 @@ window.addEventListener('load', () => {
           const state = (await api.loginRequest('/site/wx-login-status?token=' + encodeURIComponent(token) + '&r=' + Date.now())).response;
           if (current !== generation) return;
           if (Number(state?.code) === 0) {
-            await api.checkSession();
-            if (api.state.phase === 'authenticated') {
+            status.textContent = '扫码已确认，正在验证 AbleSci 登录状态…';
+            const authenticated = await api.checkSession();
+            if (authenticated) {
               image.hidden = true; status.textContent = '登录成功，可以开始文献求助。'; return;
             }
+            status.textContent = '扫码已确认，但登录状态尚未同步（' + api.state.message + '）。正在重试…';
           }
           else if (Number(state?.code) !== 1) { status.textContent = api.text(state?.msg || '二维码已失效，请重新获取。'); return; }
-        } catch (_) { /* Retry transient login-status failures. */ }
+        } catch (_) {
+          if (current === generation) status.textContent = '暂时无法查询扫码状态，正在自动重试…';
+        }
         timer = setTimeout(poll, 3000);
       }
       timer = setTimeout(poll, 3000);

@@ -92,17 +92,22 @@ async function startup({ id, rootURI }) {
       });
     },
     async checkSession() {
-      if (this.checking) return;
-      this.checking = true;
-      try {
-        await this.tasks.document('/my/assist-my');
-        await this.update({ phase: 'authenticated', message: 'AbleSci 已登录', backgroundSessionVerified: true });
-      }
-      catch (e) {
-        await this.update({ phase: e.message === 'NEEDS_LOGIN' ? 'signed-out' : 'error',
-          message: e.message === 'NEEDS_LOGIN' ? '请先登录 AbleSci 账号' : '暂时无法检查登录状态，请重试', backgroundSessionVerified: false });
-      }
-      finally { this.checking = false; }
+      if (this.checking) return this.checking;
+      const check = (async () => {
+        try {
+          await this.tasks.document('/my/assist-my');
+          await this.update({ phase: 'authenticated', message: 'AbleSci 已登录', backgroundSessionVerified: true });
+          return true;
+        }
+        catch (e) {
+          await this.update({ phase: e.message === 'NEEDS_LOGIN' ? 'signed-out' : 'error',
+            message: e.message === 'NEEDS_LOGIN' ? '请先登录 AbleSci 账号' : '暂时无法检查登录状态，请重试', backgroundSessionVerified: false });
+          return false;
+        }
+      })();
+      this.checking = check;
+      try { return await check; }
+      finally { if (this.checking === check) this.checking = null; }
     },
     async logout() {
       if (this.loginWindow && !this.loginWindow.closed) this.loginWindow.close();
