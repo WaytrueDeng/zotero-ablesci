@@ -3,9 +3,9 @@
     "zotero-ablesci@waytrue": {
       "updates": [
         {
-          "version": "0.3.0",
-          "update_link": "https://github.com/WaytrueDeng/zotero-ablesci/releases/download/v0.3.0/zotero-ablesci-0.3.0.xpi",
-          "update_hash": "sha256:6a381d7650c9f7a8a7ce42b299c513497f4a2c03fc71f1a4327f6bbaba317f05",
+          "version": "0.3.3",
+          "update_link": "https://github.com/WaytrueDeng/zotero-ablesci/releases/download/v0.3.3/zotero-ablesci-0.3.3.xpi",
+          "update_hash": "sha256:10b8448d3658e833d0190151367f320e43203e9c42e2e3067c7abbfb23eb63a0",
           "applications": {
             "zotero": {
               "strict_min_version": "10.0",
