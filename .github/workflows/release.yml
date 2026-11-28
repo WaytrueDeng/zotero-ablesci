@@ -1,0 +1,50 @@
+name: Build release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - run: node scripts/test-tasks.cjs
+      - name: Build XPI and update manifest
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: python scripts/build.py --default-branch "$DEFAULT_BRANCH"
+      - name: Attach release package
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$RELEASE_TAG" dist/*.xpi --clobber
+      - name: Publish update manifest on default branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          git fetch origin "$DEFAULT_BRANCH"
+          git switch --create update-manifest "origin/$DEFAULT_BRANCH"
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          cp dist/updates.json updates.json
+          git add updates.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update plugin manifest for $RELEASE_TAG"
+            git push origin "HEAD:$DEFAULT_BRANCH"
+          fi

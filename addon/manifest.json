@@ -1,0 +1,14 @@
+{
+  "manifest_version": 2,
+  "name": "Zotero AbleSci",
+  "version": "0.3.0",
+  "description": "Zotero 内确认文献信息、自动求助、监测与智能通道下载",
+  "applications": {
+    "zotero": {
+      "id": "zotero-ablesci@waytrue",
+      "strict_min_version": "10.0",
+      "strict_max_version": "10.0.*",
+      "update_url": "https://raw.githubusercontent.com/__GITHUB_REPOSITORY__/__GITHUB_DEFAULT_BRANCH__/updates.json"
+    }
+  }
+}

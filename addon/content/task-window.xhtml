@@ -1,0 +1,59 @@
+<?xml version="1.0"?>
+<window xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
+ xmlns:html="http://www.w3.org/1999/xhtml" title="AbleSci 文献求助" width="740" height="800" windowtype="ablesci:task">
+ <script src="chrome://zotero-ablesci/content/task-window.js"/>
+ <html:style>
+  :root { color-scheme: light dark; }
+  body { margin:0; padding:24px; font:14px system-ui,sans-serif; color:CanvasText; background:Canvas; }
+  h1 { font-size:22px; margin:0 0 18px; } h2 { font-size:16px; margin:0 0 8px; }
+  section { border:1px solid color-mix(in srgb,CanvasText 20%,transparent); border-radius:10px; padding:16px; margin:14px 0; }
+  dl { display:grid; grid-template-columns:72px 1fr; gap:10px; margin:0; } dt { opacity:.65; } dd { margin:0; overflow-wrap:anywhere; white-space:pre-wrap; }
+  button { font:inherit; padding:9px 14px; border-radius:6px; border:1px solid color-mix(in srgb,CanvasText 25%,transparent); cursor:pointer; }
+  button.primary { background:#1769ba; color:white; border-color:#1769ba; }
+  button:disabled { opacity:.5; cursor:default; } .actions { display:flex; gap:10px; flex-wrap:wrap; }
+  #status { font-size:17px; font-weight:600; } #notice { line-height:1.6; white-space:pre-wrap; } #warning { color:light-dark(#9b3d00,#ffc78c); white-space:pre-wrap; }
+  progress { width:100%; height:18px; margin:12px 0 6px; } .muted { opacity:.7; font-size:12px; } input { padding:6px; width:85px; font:inherit; }
+  [hidden] { display:none !important; }
+ </html:style>
+ <html:body>
+  <html:h1>文献求助</html:h1>
+  <html:section>
+   <html:div id="status" role="status" aria-live="polite">正在准备…</html:div>
+   <html:p id="notice"/>
+   <html:progress id="progress" max="100" value="0" hidden="hidden"/>
+   <html:div id="progress-text" class="muted"/>
+   <html:div id="last-check" class="muted"/>
+  </html:section>
+  <html:section><html:h2>文献信息</html:h2><html:dl>
+   <html:dt>标题</html:dt><html:dd id="paper-title"/>
+   <html:dt>DOI</html:dt><html:dd id="paper-doi"/>
+   <html:dt>期刊</html:dt><html:dd id="paper-journal"/>
+   <html:dt>作者</html:dt><html:dd id="paper-authors"/>
+   <html:dt>日期</html:dt><html:dd id="paper-date"/>
+   <html:dt>原文链接</html:dt><html:dd id="paper-url"/>
+  </html:dl></html:section>
+  <html:section id="publish-options" hidden="hidden">
+   <html:label for="reward">求助悬赏积分 </html:label><html:input id="reward" type="number" min="10" value="10"/>
+   <html:p id="reward-info" class="muted"/>
+   <html:p id="warning"/>
+  </html:section>
+  <html:section id="channel-options" hidden="hidden">
+   <html:h2>选择下载通道</html:h2>
+   <html:p id="points-info"/>
+   <html:div class="actions">
+    <html:button id="normal">普通通道（免费）</html:button>
+    <html:button id="highspeed" class="primary">高速通道（2 积分）</html:button>
+   </html:div>
+   <html:p class="muted">同一文件重复高速下载不会重复扣分，最终以科研通返回结果为准。</html:p>
+  </html:section>
+  <html:div class="actions">
+   <html:button id="publish" class="primary" hidden="hidden">信息正确，确认发布</html:button>
+   <html:button id="retry" hidden="hidden">重试</html:button>
+   <html:button id="login" hidden="hidden">登录账号</html:button>
+   <html:button id="open-pdf" hidden="hidden">打开 PDF</html:button>
+   <html:button id="stop" hidden="hidden">停止跟踪</html:button>
+   <html:button id="close">关闭窗口</html:button>
+  </html:div>
+  <html:p class="muted">确认发布后可关闭窗口，任务会在 Zotero 运行期间继续；不自动采纳应助。</html:p>
+ </html:body>
+</window>

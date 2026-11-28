@@ -1,0 +1,48 @@
+window.addEventListener('load', () => {
+  const { api } = window.arguments[0].wrappedJSObject;
+  let timer, objectURL, generation = 0;
+  const status = document.getElementById('status'); const image = document.getElementById('qr');
+  async function begin() {
+    const current = ++generation; clearTimeout(timer); image.hidden = true;
+    status.textContent = '正在生成微信登录二维码…';
+    try {
+      const result = (await api.loginRequest('/site/wx-login-qrcode')).response;
+      if (current !== generation) return;
+      if (Number(result?.code) !== 0 || !result?.data?.token || !result?.data?.url) throw new Error('QR_FAILED');
+      const token = result.data.token; const url = result.data.url;
+      if (objectURL) URL.revokeObjectURL(objectURL);
+      if (/^data:image\//i.test(url)) image.src = url;
+      else {
+        const response = await api.loginRequest(url, 'arraybuffer');
+        if (current !== generation) return;
+        objectURL = URL.createObjectURL(new Blob([response.response], { type:response.getResponseHeader('Content-Type') || 'image/png' }));
+        image.src = objectURL;
+      }
+      image.hidden = false; status.textContent = '请使用微信扫描二维码';
+      const deadline = Date.now() + 600000;
+      async function poll() {
+        if (current !== generation || window.closed) return;
+        if (Date.now() > deadline) { status.textContent = '二维码已过期，请重新获取。'; return; }
+        try {
+          const state = (await api.loginRequest('/site/wx-login-status?token=' + encodeURIComponent(token) + '&r=' + Date.now())).response;
+          if (current !== generation) return;
+          if (Number(state?.code) === 0) {
+            await api.checkSession();
+            if (api.state.phase === 'authenticated') {
+              image.hidden = true; status.textContent = '登录成功，可以开始文献求助。'; return;
+            }
+          }
+          else if (Number(state?.code) !== 1) { status.textContent = api.text(state?.msg || '二维码已失效，请重新获取。'); return; }
+        } catch (_) { /* Retry transient login-status failures. */ }
+        timer = setTimeout(poll, 3000);
+      }
+      timer = setTimeout(poll, 3000);
+    }
+    catch (_) { if (current === generation) status.textContent = '二维码获取失败，请稍后重试。'; }
+  }
+  document.getElementById('refresh').addEventListener('click', begin);
+  document.getElementById('close').addEventListener('click', () => window.close());
+  window.addEventListener('unload', () => { generation++; clearTimeout(timer); if (objectURL) URL.revokeObjectURL(objectURL); });
+  if (api.state.phase === 'authenticated') status.textContent = '当前账号已登录。需要切换账号时，请先在设置中退出登录。';
+  else begin();
+});

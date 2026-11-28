@@ -1,0 +1,19 @@
+<vbox xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul" xmlns:html="http://www.w3.org/1999/xhtml" onshowing="Zotero.AblesciLogin.render(document)">
+ <groupbox>
+  <label><html:h2>AbleSci 账号</html:h2></label>
+  <description id="ablesci-login-status">尚未检查登录状态</description>
+  <hbox>
+   <button label="登录账号" oncommand="Zotero.AblesciLogin.openLogin()"/>
+   <button label="检查登录状态" oncommand="Zotero.AblesciLogin.checkSession()"/>
+   <button label="退出登录" oncommand="Zotero.AblesciLogin.logout()"/>
+  </hbox>
+  <description>右击文献 → AbleSci：文献求助。提取、确认、发布和进度均在插件窗口内完成。</description>
+ </groupbox>
+ <groupbox>
+  <label><html:h2>求助任务</html:h2></label>
+  <description>每 10 秒检查应助状态。积分 ≥500 自动使用免费高速通道；不足500时由您选择普通或高速下载。</description>
+  <description>PDF 下载后自动添加到原文献；不自动采纳应助。点击下面的任务可重新打开进度窗口。</description>
+  <button label="立即检查任务" oncommand="Zotero.AblesciLogin.tasks.tick(true)"/>
+  <html:div id="ablesci-task-list"/>
+ </groupbox>
+</vbox>
