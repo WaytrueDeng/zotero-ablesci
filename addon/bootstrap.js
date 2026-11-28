@@ -3,6 +3,7 @@ var paneID, chromeHandle, api;
 var itemMenuListeners = new Map();
 const PREF = 'extensions.zotero-ablesci.';
 const LOGIN = 'https://www.ablesci.com/site/login';
+const LOGIN_ACTOR = 'AblesciLogin';
 function install() {}
 function uninstall() {}
 async function startup({ id, rootURI }) {
@@ -12,6 +13,10 @@ async function startup({ id, rootURI }) {
   if (addon) addon.applyBackgroundUpdates = AddonManager.AUTOUPDATE_DISABLE;
   chromeHandle = Cc['@mozilla.org/addons/addon-manager-startup;1'].getService(Ci.amIAddonManagerStartup)
     .registerChrome(Services.io.newURI(rootURI + 'manifest.json'), [['content', 'zotero-ablesci', 'content/']]);
+  ChromeUtils.registerWindowActor(LOGIN_ACTOR, {
+    child: { esModuleURI: 'chrome://zotero-ablesci/content/login-actor-child.mjs' },
+    matches: [LOGIN + '*']
+  });
   let contextID = Zotero.Prefs.get(PREF + 'userContextId', true);
   if (!Number.isInteger(contextID) || contextID < 100000) {
     contextID = Zotero.HTTP.newCookieContext().id;
@@ -32,6 +37,7 @@ async function startup({ id, rootURI }) {
     text(html) {
       return new (Zotero.getMainWindow().DOMParser)().parseFromString(String(html || ''), 'text/html').body.textContent.trim();
     },
+    reportLoginError(error) { Zotero.logError(error); },
     openTask(task) {
       const current = this.windows.get(task.id);
       if (current && !current.closed) { current.focus(); return current; }
@@ -77,6 +83,35 @@ async function startup({ id, rootURI }) {
       const arg = { api:this }; arg.wrappedJSObject = arg;
       this.loginWindow = Services.ww.openWindow(null, 'chrome://zotero-ablesci/content/login-window.xhtml',
         '_blank', 'chrome,dialog=no,resizable,centerscreen,width=420,height=530', arg);
+    },
+    async startBrowserLogin() {
+      const { HiddenBrowser } = ChromeUtils.importESModule('chrome://zotero/content/HiddenBrowser.mjs');
+      const browser = new HiddenBrowser({ userContextId: this.contextID });
+      try {
+        if (!await browser.load(LOGIN, { requireSuccessfulStatus: true })) throw new Error('LOGIN_PAGE_FAILED');
+        await browser.waitForDocument();
+        const qr = await this.browserLoginCommand(browser, 'showQR');
+        if (!qr?.url) throw new Error('QR_FAILED');
+        return { browser, url: qr.url, windowID: browser.browsingContext.currentWindowGlobal.innerWindowId };
+      }
+      catch (e) { browser.destroy(); throw e; }
+    },
+    browserLoginCommand(browser, name, data) {
+      const actor = browser.browsingContext.currentWindowGlobal.getActor(LOGIN_ACTOR);
+      return actor.sendQuery(name, data);
+    },
+    async browserLoginStatus(browser, windowID) {
+      try {
+        if (windowID && browser.browsingContext.currentWindowGlobal.innerWindowId !== windowID) return 'confirmed';
+        return await this.browserLoginCommand(browser, 'status');
+      }
+      catch (e) {
+        const currentURL = browser.currentURI?.spec || '';
+        if (currentURL.startsWith('https://www.ablesci.com/') && !currentURL.startsWith(LOGIN)) {
+          return 'confirmed';
+        }
+        throw e;
+      }
     },
     loginRequest(path, responseType = 'json') {
       const url = new (Zotero.getMainWindow().URL)(path, 'https://www.ablesci.com');
@@ -157,6 +192,7 @@ function shutdown(_data, reason) {
     if (api.loginWindow && !api.loginWindow.closed) api.loginWindow.close();
     for (const win of api.windows.values()) if (!win.closed) win.close();
   }
+  ChromeUtils.unregisterWindowActor(LOGIN_ACTOR);
   for (const win of Zotero.getMainWindows()) onMainWindowUnload({ window: win });
   if (paneID) Zotero.PreferencePanes.unregister(paneID);
   chromeHandle?.destruct(); delete Zotero.AblesciLogin;
