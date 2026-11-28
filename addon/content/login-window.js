@@ -27,7 +27,14 @@ window.addEventListener('load', () => {
           const state = (await api.loginRequest('/site/wx-login-status?token=' + encodeURIComponent(token) + '&r=' + Date.now())).response;
           if (current !== generation) return;
           if (Number(state?.code) === 0) {
-            status.textContent = '扫码已确认，正在验证 AbleSci 登录状态…';
+            status.textContent = '扫码已确认，正在完成 AbleSci 登录…';
+            await new Promise(resolve => window.setTimeout(resolve, 1500));
+            if (current !== generation) return;
+            // AbleSci's own QR flow reloads the login page after confirmation;
+            // that request completes the session in the same cookie context.
+            await api.loginRequest('/site/login', 'document');
+            if (current !== generation) return;
+            status.textContent = '正在验证 AbleSci 登录状态…';
             const authenticated = await api.checkSession();
             if (authenticated) {
               image.hidden = true; status.textContent = '登录成功，可以开始文献求助。'; return;

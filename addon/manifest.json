@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Zotero AbleSci",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Zotero 内确认文献信息、自动求助、监测与智能通道下载",
   "applications": {
     "zotero": {
