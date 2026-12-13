@@ -3,6 +3,8 @@ name: Build release
 on:
   release:
     types: [published]
+  push:
+    tags: ['v*']
 
 permissions:
   contents: write
@@ -13,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.release.tag_name }}
+          ref: ${{ github.event.release.tag_name || github.ref_name }}
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
@@ -22,21 +24,33 @@ jobs:
         with:
           python-version: '3.x'
       - run: node scripts/test-tasks.cjs
+      - run: node scripts/test-library.cjs
+      - name: Check release version
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name || github.ref_name }}
+        run: |
+          version=$(python -c 'import json; print(json.load(open("addon/manifest.json"))["version"])')
+          test "$RELEASE_TAG" = "v$version"
       - name: Build XPI and update manifest
         env:
           GITHUB_REPOSITORY: ${{ github.repository }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: python scripts/build.py --default-branch "$DEFAULT_BRANCH"
-      - name: Attach release package
+      - name: Create release or attach package
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
-        run: gh release upload "$RELEASE_TAG" dist/*.xpi --clobber
+          RELEASE_TAG: ${{ github.event.release.tag_name || github.ref_name }}
+        run: |
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "dist/zotero-ablesci-${RELEASE_TAG#v}.xpi" --clobber
+          else
+            gh release create "$RELEASE_TAG" "dist/zotero-ablesci-${RELEASE_TAG#v}.xpi" --title "$RELEASE_TAG" --generate-notes
+          fi
       - name: Publish update manifest on default branch
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || github.ref_name }}
         run: |
           git fetch origin "$DEFAULT_BRANCH"
           git switch --create update-manifest "origin/$DEFAULT_BRANCH"

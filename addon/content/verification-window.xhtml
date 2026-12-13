@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<window xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul"
+ xmlns:html="http://www.w3.org/1999/xhtml" title="301 图书馆：完成人机验证"
+ width="1000" height="800" windowtype="ablesci:library-verification">
+ <script src="chrome://zotero-ablesci/content/verification-window.js"/>
+ <html:style>
+  :root { color-scheme:light dark; }
+  #bar { padding:10px 14px; border-bottom:1px solid color-mix(in srgb,CanvasText 20%,transparent); }
+  #status { font:14px system-ui; margin:0 0 8px; }
+  button { font:14px system-ui; padding:7px 12px; margin-right:8px; }
+ </html:style>
+ <vbox flex="1">
+  <html:div id="bar">
+   <html:p id="status">请在下方完成网站的人机验证，然后点击“验证完成，继续下载”。</html:p>
+   <html:button id="continue">验证完成，继续下载</html:button>
+   <html:button id="cancel">取消</html:button>
+  </html:div>
+  <browser id="verification-browser" type="content" flex="1" remote="false"
+   disableglobalhistory="true" maychangeremoteness="true"/>
+ </vbox>
+</window>

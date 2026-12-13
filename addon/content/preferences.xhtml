@@ -16,4 +16,11 @@
   <button label="立即检查任务" oncommand="Zotero.AblesciLogin.tasks.tick(true)"/>
   <html:div id="ablesci-task-list"/>
  </groupbox>
+ <groupbox>
+  <label><html:h2>301 图书馆全文获取</html:h2></label>
+  <description>右击带 DOI 的文献 → 301 图书馆：通过 DOI 获取 PDF。支持 Nature、Cell、Science、ScienceDirect、Wiley 和部分期刊数据库；实际全文权限以图书馆为准。可选择记住账号，以便会话过期时自动重新登录。</description>
+  <description>检索与下载在后台进行。遇到出版社人机验证时，会打开可见窗口供您完成验证，再继续下载并添加到原条目。</description>
+  <button label="清除图书馆登录会话" oncommand="Zotero.AblesciLogin.library.logout()"/>
+  <button label="清除保存的图书馆账号与会话" oncommand="Zotero.AblesciLogin.library.forgetLogin()"/>
+ </groupbox>
 </vbox>

@@ -1,8 +1,8 @@
 {
   "manifest_version": 2,
   "name": "Zotero AbleSci",
-  "version": "0.3.3",
-  "description": "Zotero 内确认文献信息、自动求助、监测与智能通道下载",
+  "version": "0.5.0",
+  "description": "AbleSci 文献求助与 301 图书馆 DOI 全文获取",
   "applications": {
     "zotero": {
       "id": "zotero-ablesci@waytrue",

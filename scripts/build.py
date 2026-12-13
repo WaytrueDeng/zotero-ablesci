@@ -39,8 +39,6 @@ def main():
     output_dir = ROOT / "dist"
     output_dir.mkdir(exist_ok=True)
     xpi = output_dir / f"zotero-ablesci-{version}.xpi"
-    for old in output_dir.glob("zotero-ablesci-*.xpi"):
-        old.unlink()
     with ZipFile(xpi, "w", ZIP_DEFLATED) as archive:
         for path in sorted((ROOT / "addon").rglob("*")):
             if not path.is_file():

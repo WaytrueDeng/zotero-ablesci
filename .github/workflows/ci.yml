@@ -16,4 +16,5 @@ jobs:
         with:
           python-version: '3.x'
       - run: node scripts/test-tasks.cjs
+      - run: node scripts/test-library.cjs
       - run: python -m py_compile scripts/build.py
